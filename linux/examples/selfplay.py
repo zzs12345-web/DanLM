@@ -78,7 +78,8 @@ def main():
         mv = cands[int(np.argmax(q))]
         cards, pt, key = mv.cards, mv.type, mv.key_rank
         decisions += 1
-        # 先更新手牌，再把行动后的剩牌数传给 tokenizer（Finished/圈终/接风依赖它）
+        # Update hands first, then pass post-action remaining counts to the tokenizer
+        # (Finished / trick-end / wind depend on them).
         if pt != 0:
             for c in cards:
                 hands[seat].remove(c)
@@ -96,7 +97,7 @@ def main():
                 finished.append(seat)
                 active.remove(seat)
                 log.append(f"  * seat{seat} finished #{len(finished)}")
-                # 双下：一队包揽前二，参考引擎立即终局
+                # Double down: one team took 1st & 2nd; the round ends immediately.
                 if len(finished) >= 2 and TEAM[finished[0]] == TEAM[finished[1]]:
                     log.append(f"  * DOUBLE DOWN: team {TEAM[finished[0]]} took 1st & 2nd, round ends")
                     break
@@ -119,7 +120,7 @@ def main():
         finished.append(last)
         log.append(f"  * seat{last} last")
     elif len(finished) == 2:
-        # 双下终局：剩余两家按座位顺序列为 3rd/4th
+        # Double-down finish: rank the remaining two seats 3rd/4th by seat order.
         rest_seats = [s for s in range(4) if s not in finished]
         finished.extend(rest_seats)
         log.append(f"  * remaining seats {rest_seats} ranked 3rd/4th (double down)")
